@@ -1,0 +1,14 @@
+# Render blueprint: builds the Dockerfile and serves Lakshan over HTTPS.
+# The Sarvam key is entered in Render's dashboard, never committed here.
+# Free plan: the service sleeps when idle and its data resets on restart.
+services:
+  - type: web
+    name: lakshan
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/config
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false        # Render asks for the value when you create the service
+      - key: LAKSHAN_HTTPS
+        value: "1"         # mark the login cookie Secure, since Render serves HTTPS
