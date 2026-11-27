@@ -4,6 +4,8 @@
 
 Built for the Scaler × Wispr Flow *India Runs on Voice* hackathon (theme: Healthcare access).
 
+**Try it live:** https://lakshan-ef5v.onrender.com (patient kiosk) · https://lakshan-ef5v.onrender.com/doctor (doctor view, use a sample doctor). It runs on Render's free plan, so the first visit after a quiet spell takes about a minute to wake up, and test data resets when it restarts. Please don't enter real patient details.
+
 In a busy government OPD a patient gets about two minutes with the doctor. When the patient doesn't share the doctor's language or can't read, much of that time goes on working out what is wrong. Lakshan uses the waiting time instead:
 
 1. Staff hand over a tablet with the patient's token number.
