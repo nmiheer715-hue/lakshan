@@ -1,0 +1,138 @@
+{
+ "lang": "bn-IN",
+ "about": "Invented patient, recorded with Sarvam: questions and answers are real Sarvam audio, transcripts are real Sarvam speech-to-text.",
+ "steps": [
+  {
+   "id": "consent",
+   "prompt_audio": "/static/sample/q_consent.mp3",
+   "answer_audio": "/static/sample/a_consent.mp3",
+   "native": "হ্যাঁ।",
+   "english": "Yes"
+  },
+  {
+   "id": "complaint",
+   "prompt_audio": "/static/sample/q_complaint.mp3",
+   "answer_audio": "/static/sample/a_complaint.mp3",
+   "native": "চার দিন ধরে জ্বর, গা হাত পা ব্যথা।",
+   "english": "Having a fever for 4 days, body aches."
+  },
+  {
+   "id": "name",
+   "prompt_audio": "/static/sample/q_name.mp3",
+   "answer_audio": "/static/sample/a_name.mp3",
+   "native": "আমার নাম মালতি সরকার।",
+   "english": "Amar naam Malati Sarkar."
+  },
+  {
+   "id": "phone",
+   "prompt_audio": "/static/sample/q_phone.mp3",
+   "answer_audio": "/static/sample/a_phone.mp3",
+   "native": "না।",
+   "english": "না।"
+  },
+  {
+   "id": "gender",
+   "prompt_audio": "/static/sample/q_gender.mp3",
+   "answer_audio": "/static/sample/a_gender.mp3",
+   "native": "মহিলা।",
+   "english": "Woman"
+  },
+  {
+   "id": "age",
+   "prompt_audio": "/static/sample/q_age.mp3",
+   "answer_audio": "/static/sample/a_age.mp3",
+   "native": "বত্রিশ।",
+   "english": "32."
+  },
+  {
+   "id": "fever_rash",
+   "prompt_audio": "/static/sample/q_fever_rash.mp3",
+   "answer_audio": "/static/sample/a_fever_rash.mp3",
+   "native": "না।",
+   "english": "No"
+  },
+  {
+   "id": "fever_chills",
+   "prompt_audio": "/static/sample/q_fever_chills.mp3",
+   "answer_audio": "/static/sample/a_fever_chills.mp3",
+   "native": "হ্যাঁ, রাতে খুব কাঁপুনি দেয়।",
+   "english": "Yes, it gives a lot of shivers at night."
+  },
+  {
+   "id": "danger_chest",
+   "prompt_audio": "/static/sample/q_danger_chest.mp3",
+   "answer_audio": "/static/sample/a_danger_chest.mp3",
+   "native": "না।",
+   "english": "No"
+  },
+  {
+   "id": "danger_breath",
+   "prompt_audio": "/static/sample/q_danger_breath.mp3",
+   "answer_audio": "/static/sample/a_danger_breath.mp3",
+   "native": "না।",
+   "english": "No"
+  },
+  {
+   "id": "danger_bleed",
+   "prompt_audio": "/static/sample/q_danger_bleed.mp3",
+   "answer_audio": "/static/sample/a_danger_bleed.mp3",
+   "native": "না।",
+   "english": "No"
+  },
+  {
+   "id": "danger_faint",
+   "prompt_audio": "/static/sample/q_danger_faint.mp3",
+   "answer_audio": "/static/sample/a_danger_faint.mp3",
+   "native": "না।",
+   "english": "No"
+  },
+  {
+   "id": "danger_preg",
+   "prompt_audio": "/static/sample/q_danger_preg.mp3",
+   "answer_audio": "/static/sample/a_danger_preg.mp3",
+   "native": "না।",
+   "english": "No"
+  },
+  {
+   "id": "women_period",
+   "prompt_audio": "/static/sample/q_women_period.mp3",
+   "answer_audio": "/static/sample/a_women_period.mp3",
+   "native": "দুই সপ্তাহ আগে।",
+   "english": "Two weeks ago"
+  },
+  {
+   "id": "since",
+   "prompt_audio": "/static/sample/q_since.mp3",
+   "answer_audio": "/static/sample/a_since.mp3",
+   "native": "চার দিন।",
+   "english": "Four days"
+  },
+  {
+   "id": "severity",
+   "prompt_audio": "/static/sample/q_severity.mp3",
+   "answer_audio": "/static/sample/a_severity.mp3",
+   "native": "ছয়।",
+   "english": "Six"
+  },
+  {
+   "id": "meds",
+   "prompt_audio": "/static/sample/q_meds.mp3",
+   "answer_audio": "/static/sample/a_meds.mp3",
+   "native": "প্যারাসিটামল খেয়েছি।",
+   "english": "I have taken paracetamol."
+  },
+  {
+   "id": "allergies",
+   "prompt_audio": "/static/sample/q_allergies.mp3",
+   "answer_audio": "/static/sample/a_allergies.mp3",
+   "native": "না, কোনো অ্যালার্জি নেই।",
+   "english": "No, there is no allergy."
+  }
+ ],
+ "readback": {
+  "native": "আপনার নাম: মালতী সরকার। আপনি বলেছেন: চার দিন ধরে জ্বর, শরীর ব্যথা করছে। কখন থেকে: চার দিন।",
+  "prompt_audio": "/static/sample/q_readback.mp3",
+  "answer_audio": "/static/sample/a_readback.mp3"
+ },
+ "done_audio": "/static/sample/q_done.mp3"
+}

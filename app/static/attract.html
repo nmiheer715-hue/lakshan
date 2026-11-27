@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakshan · welcome (3D)</title>
+<style>
+  :root { --ink:#1c2420; --muted:#5d6a64; --paper:#f4efe4; --green:#0b6b52; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 15px/1.45 "Noto Sans", system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  canvas { display: block; }
+  .top { position: fixed; left: 24px; top: 20px; right: 24px; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none; }
+  .brand { font-weight: 700; font-size: 20px; letter-spacing: .2px; }
+  .brand small { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 10px; }
+  .cap { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); max-width: min(760px, 92vw); text-align: center;
+         background: #fffdf8ee; border: 1px solid #e0d8c8; border-radius: 14px; padding: 10px 18px; box-shadow: 0 6px 24px #0000000f; }
+  .cap b { color: var(--green); }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: #d6cfbf; transition: background .4s; }
+  .dots i.on { background: var(--green); }
+  @media (max-width: 600px) { .brand small { display: none; } .cap { font-size: 13px; bottom: 14px; } }
+</style>
+</head>
+<body>
+<div id="stage" aria-label="A 3D hospital outpatient hall. A woman in a marigold saree walks in, sits at the Lakshan kiosk, speaks in Bengali, receives token A-017 and is called to the doctor." role="img"></div>
+<div class="top"><div class="brand">Lakshan<small>speak your symptoms before you see the doctor</small></div></div>
+<div class="cap"><div id="say">The doors open. A patient arrives at the OPD.</div><div class="dots" id="dots"></div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+// ---------- renderer, scene, camera ----------
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#f4efe4");
+scene.fog = new THREE.Fog("#f4efe4", 22, 46);
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+
+// warm sky light, a key "sun" from the doorway side, and a soft fill
+scene.add(new THREE.HemisphereLight("#fff6e6", "#c9bda6", 0.85));
+const sun = new THREE.DirectionalLight("#ffe8c4", 1.9);
+sun.position.set(-9, 14, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 });
+sun.shadow.radius = 4;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+const fill = new THREE.DirectionalLight("#cfe6ff", 0.35);
+fill.position.set(10, 6, -6);
+scene.add(fill);
+
+// ---------- materials ----------
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, metalness: 0, ...o });
+const mat = {
+  floor: M("#ebe4d4"), tile: M("#ddd4c1"), wall: M("#f2ede2"), wall2: M("#e9e2d3"), skirt: M("#8fb5a8"),
+  frame: M("#567a70"), door: M("#c99a62"), glass: M("#bfe0ea", { transparent: true, opacity: 0.55, roughness: 0.15 }),
+  kiosk: M("#fbfbf8", { roughness: 0.4 }), metal: M("#9aa6a2", { roughness: 0.35, metalness: 0.4 }),
+  seat: M("#5d8fa6"), pot: M("#c4744a"), leaf: M("#4f9a5a"), tape: M("#e9b52b", { roughness: 0.6 }),
+  saree: M("#f2a33a"), pallu: M("#c2264b"), saree2: M("#7b5fb0"), kurta: M("#ece7dc"), trouser: M("#4a4f5c"),
+  skin: M("#c98e63", { roughness: 0.6 }), hair: M("#2b2420", { roughness: 0.5 }), grey: M("#c7c3bb"),
+  shoe: M("#3b3430"), paper: M("#ffffff"), black: M("#1d2622"), sky: new THREE.MeshBasicMaterial({ color: "#cfe7f1" }),
+  grass: new THREE.MeshBasicMaterial({ color: "#a9cf8e" }), tree: M("#6fa85c"), trunk: M("#8a6a4a"), red: M("#e5484d"),
+  wave: new THREE.MeshBasicMaterial({ color: "#0b6b52", transparent: true, opacity: 0, side: THREE.DoubleSide }),
+};
+const add = (mesh, parent = scene, shadow = true) => { mesh.castShadow = shadow; mesh.receiveShadow = true; parent.add(mesh); return mesh; };
+const rbox = (w, h, d, m, r = 0.06) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2)), m);
+const cyl = (r1, r2, h, m, seg = 28) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
+const sph = (r, m) => new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), m);
+const cap = (r, len, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), m);
+
+// World: metres. x → right/front, z → toward the camera side, y up. Room 9 × 6.4.
+const ROOM = { x0: -4.6, x1: 4.4, z0: -3.2, z1: 3.2, h: 3 };
+
+// ---------- room ----------
+add(rbox(ROOM.x1 - ROOM.x0 + 0.3, 0.2, ROOM.z1 - ROOM.z0 + 0.3, mat.floor, 0.05), scene).position.set((ROOM.x0 + ROOM.x1) / 2, -0.1, 0);
+for (let x = ROOM.x0 + 0.8; x < ROOM.x1; x += 0.8) add(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.004, ROOM.z1 - ROOM.z0), mat.tile), scene, false).position.set(x, 0.002, 0);
+for (let z = ROOM.z0 + 0.8; z < ROOM.z1; z += 0.8) add(new THREE.Mesh(new THREE.BoxGeometry(ROOM.x1 - ROOM.x0, 0.004, 0.012), mat.tile), scene, false).position.set((ROOM.x0 + ROOM.x1) / 2, 0.002, z);
+const backWall = add(rbox(ROOM.x1 - ROOM.x0 + 0.24, ROOM.h, 0.14, mat.wall, 0.03));
+backWall.position.set((ROOM.x0 + ROOM.x1) / 2, ROOM.h / 2, ROOM.z0 - 0.07);
+// left wall with a doorway cut: three pieces around the opening
+const DOOR = { z0: -0.2, z1: 1.3, top: 2.15 };
+const leftPiece = (z0, z1, y0, y1) => { const m = add(rbox(0.14, y1 - y0, z1 - z0, mat.wall2, 0.02)); m.position.set(ROOM.x0 - 0.07, (y0 + y1) / 2, (z0 + z1) / 2); };
+leftPiece(ROOM.z0 - 0.14, DOOR.z0, 0, ROOM.h); leftPiece(DOOR.z1, ROOM.z1, 0, ROOM.h); leftPiece(DOOR.z0, DOOR.z1, DOOR.top, ROOM.h);
+for (const [w, d, x, z] of [[ROOM.x1 - ROOM.x0, 0.03, (ROOM.x0 + ROOM.x1) / 2, ROOM.z0 + 0.015], [0.03, ROOM.z1 - ROOM.z0, ROOM.x0 + 0.015, 0]]) add(rbox(w, 0.18, d, mat.skirt, 0.01)).position.set(x, 0.09, z);
+// outside: a sunny strip of sky, grass and a tree, seen through the doorway
+const outside = new THREE.Group(); scene.add(outside);
+// kept small and close behind the doorway, so the wall hides it everywhere except through the door
+add(new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.5), mat.sky), outside, false).position.set(ROOM.x0 - 0.9, 1.2, 0.55);
+outside.children[0].rotation.y = Math.PI / 2;
+add(new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.1), mat.grass), outside, false).position.set(ROOM.x0 - 0.45, 0.005, 0.55);
+outside.children[1].rotation.x = -Math.PI / 2;
+const tree = new THREE.Group(); outside.add(tree); tree.position.set(ROOM.x0 - 0.7, 0, 1.0); tree.scale.setScalar(0.8);
+add(cyl(0.06, 0.08, 1.1, mat.trunk), tree).position.y = 0.55; add(sph(0.55, mat.tree), tree).position.y = 1.4;
+// door frame and two sliding glass leaves
+const frame = (w, h, d, x, y, z) => add(rbox(w, h, d, mat.frame, 0.02)).position.set(x, y, z);
+frame(0.12, DOOR.top + 0.1, 0.12, ROOM.x0 + 0.02, (DOOR.top + 0.1) / 2, DOOR.z0 - 0.06);
+frame(0.12, DOOR.top + 0.1, 0.12, ROOM.x0 + 0.02, (DOOR.top + 0.1) / 2, DOOR.z1 + 0.06);
+frame(0.12, 0.12, DOOR.z1 - DOOR.z0 + 0.24, ROOM.x0 + 0.02, DOOR.top + 0.06, (DOOR.z0 + DOOR.z1) / 2);
+const leafW = (DOOR.z1 - DOOR.z0) / 2;
+const leafA = add(rbox(0.04, DOOR.top - 0.04, leafW, mat.glass, 0.01), scene, false); leafA.position.set(ROOM.x0 + 0.05, DOOR.top / 2, DOOR.z0 + leafW / 2);
+const leafB = add(rbox(0.04, DOOR.top - 0.04, leafW, mat.glass, 0.01), scene, false); leafB.position.set(ROOM.x0 + 0.05, DOOR.top / 2, DOOR.z0 + leafW * 1.5);
+// yellow floor tape from the door to the kiosk
+const TAPE = [[-4.6, 0.55], [-2.6, 0.55], [-1.0, 0.2], [0.55, 0.15], [1.05, 0.45]];
+for (let i = 1; i < TAPE.length; i++) {
+  const [ax, az] = TAPE[i - 1], [bx, bz] = TAPE[i]; const len = Math.hypot(bx - ax, bz - az);
+  const strip = add(new THREE.Mesh(new THREE.BoxGeometry(len + 0.06, 0.006, 0.07), mat.tape), scene, false);
+  strip.position.set((ax + bx) / 2, 0.004, (az + bz) / 2); strip.rotation.y = -Math.atan2(bz - az, bx - ax);
+}
+
+// ---------- canvas textures: kiosk screen and token board ----------
+function canvasTex(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { c, g: c.getContext("2d"), t }; }
+const screen = canvasTex(512, 320), board = canvasTex(512, 128);
+
+// ---------- back wall: clock, poster, tube light, doctor's door, token board ----------
+const clock = new THREE.Group(); scene.add(clock); clock.position.set(-0.6, 2.2, ROOM.z0 + 0.03);
+add(cyl(0.26, 0.26, 0.05, mat.paper, 40), clock).rotation.x = Math.PI / 2;
+add(new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.025, 10, 40), mat.black), clock);
+const hourHand = add(new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.13, 0.01), mat.black), clock, false);
+const minHand = add(new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.2, 0.01), mat.black), clock, false);
+hourHand.geometry.translate(0, 0.065, 0.035); minHand.geometry.translate(0, 0.1, 0.04);
+add(rbox(2.2, 0.06, 0.06, M("#ffffff", { emissive: "#fff6dc", emissiveIntensity: 0.6 }), 0.02)).position.set(-1.6, 2.65, ROOM.z0 + 0.06);
+const poster = add(rbox(0.6, 0.8, 0.02, mat.paper, 0.01)); poster.position.set(ROOM.x0 + 0.02, 1.45, -1.8); poster.rotation.y = Math.PI / 2;
+const heart = add(sph(0.11, mat.red), poster, false); heart.scale.set(1, 1, 0.3); heart.position.set(0, 0.12, 0.02);
+const DR = { x: 2.6, w: 1.0, top: 2.2 };
+frame(0.1, DR.top + 0.1, 0.1, DR.x - DR.w / 2 - 0.05, (DR.top + 0.1) / 2, ROOM.z0 + 0.05);
+frame(0.1, DR.top + 0.1, 0.1, DR.x + DR.w / 2 + 0.05, (DR.top + 0.1) / 2, ROOM.z0 + 0.05);
+frame(DR.w + 0.2, 0.1, 0.1, DR.x, DR.top + 0.05, ROOM.z0 + 0.05);
+const drDoor = add(rbox(DR.w, DR.top - 0.02, 0.05, mat.door, 0.02)); drDoor.position.set(DR.x, DR.top / 2, ROOM.z0 + 0.03);
+add(sph(0.035, mat.metal), drDoor).position.set(DR.w / 2 - 0.12, -0.05, 0.04);
+const boardBox = add(rbox(DR.w + 0.1, 0.32, 0.08, mat.black, 0.03)); boardBox.position.set(DR.x, DR.top + 0.38, ROOM.z0 + 0.06);
+const boardFace = add(new THREE.Mesh(new THREE.PlaneGeometry(DR.w, 0.25), new THREE.MeshBasicMaterial({ map: board.t, toneMapped: false })), boardBox, false);
+boardFace.position.z = 0.041;
+
+// ---------- waiting bench with two people, and a plant ----------
+const bench = new THREE.Group(); scene.add(bench); bench.position.set(-2.2, 0, ROOM.z0 + 0.45);
+add(rbox(2.4, 0.07, 0.5, mat.seat, 0.03), bench).position.y = 0.46;
+add(rbox(2.4, 0.5, 0.06, mat.seat, 0.03), bench).position.set(0, 0.75, -0.24);
+for (const x of [-1.05, 1.05]) for (const z of [-0.18, 0.18]) add(rbox(0.06, 0.46, 0.06, mat.metal, 0.01), bench).position.set(x, 0.23, z);
+const plant = new THREE.Group(); scene.add(plant); plant.position.set(ROOM.x0 + 0.45, 0, ROOM.z0 + 0.45);
+add(cyl(0.24, 0.17, 0.42, mat.pot), plant).position.y = 0.21;
+for (const [x, y, z, r] of [[0, 0.75, 0, 0.26], [0.12, 0.62, 0.1, 0.2], [-0.13, 0.6, -0.06, 0.2], [0.04, 0.95, -0.05, 0.18]]) add(sph(r, mat.leaf), plant).position.set(x, y, z);
+
+// ---------- people ----------
+// A person: a saree (tapered skirt + pallu sash) or kurta and trousers; arms on shoulder pivots.
+const SIT = 0.4; // how far a seated person drops
+function person({ body, legs = mat.trouser, saree = false, hair = mat.hair, bun = false }) {
+  const g = new THREE.Group();
+  const lower = new THREE.Group(); g.add(lower);   // standing lower body
+  const seated = new THREE.Group(); g.add(seated); seated.visible = false;
+  if (saree) {
+    add(cyl(0.17, 0.25, 0.9, body, 32), lower).position.y = 0.47;
+  } else {
+    for (const z of [-0.08, 0.08]) { add(cap(0.065, 0.7, legs), lower).position.set(0, 0.42, z); add(rbox(0.2, 0.06, 0.1, mat.shoe, 0.03), lower).position.set(0.04, 0.03, z); }
+  }
+  // seated: the whole person drops by SIT so the hips rest on a seat 0.52 high;
+  // thighs reach forward (+x local) and shins hang to the floor (local y = SIT).
+  for (const z of [-0.09, 0.09]) {
+    const thigh = add(cap(0.085, 0.34, saree ? body : legs), seated); thigh.rotation.z = Math.PI / 2; thigh.position.set(0.18, SIT + 0.6, z);
+    add(cap(0.07, 0.34, saree ? body : legs), seated).position.set(0.4, SIT + 0.3, z);
+    add(rbox(0.2, 0.06, 0.1, mat.shoe, 0.03), seated).position.set(0.45, SIT + 0.03, z);
+  }
+  if (saree) add(cyl(0.2, 0.22, 0.2, body, 28), seated).position.set(0.02, SIT + 0.62, 0);
+  const torso = add(cap(0.16, 0.34, body), g); torso.position.y = 1.08; torso.scale.set(0.85, 1, 1.15);
+  if (saree) { const sash = add(rbox(0.36, 0.08, 0.07, mat.pallu, 0.03), g); sash.position.set(0.02, 1.12, 0.04); sash.rotation.set(0.25, 0, 0.95); }
+  const arms = [];
+  for (const z of [-0.21, 0.21]) {
+    const pivot = new THREE.Group(); pivot.position.set(0, 1.3, z); g.add(pivot);
+    add(cap(0.05, 0.42, saree ? mat.skin : body), pivot).position.y = -0.26;
+    add(sph(0.055, mat.skin), pivot).position.y = -0.52;
+    arms.push(pivot);
+  }
+  add(cyl(0.05, 0.055, 0.1, mat.skin, 14), g).position.y = 1.44;
+  const head = new THREE.Group(); head.position.y = 1.62; g.add(head);
+  add(sph(0.15, mat.skin), head);
+  const hairCap = add(sph(0.155, hair), head); hairCap.scale.set(1, 0.9, 1); hairCap.position.set(-0.03, 0.04, 0);
+  if (bun) add(sph(0.07, hair), head).position.set(-0.15, 0.02, 0);
+  for (const z of [-0.055, 0.055]) add(sph(0.018, mat.black), head, false).position.set(0.138, 0.02, z);
+  const smile = add(new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 12, Math.PI), mat.black), head, false);
+  smile.position.set(0.142, -0.055, 0); smile.rotation.set(0, Math.PI / 2, Math.PI);
+  if (saree) add(sph(0.014, mat.red), head, false).position.set(0.145, 0.085, 0);
+  return { g, lower, seated, arms, head, torso };
+}
+const elder = person({ body: mat.kurta, hair: mat.grey }); elder.g.position.set(-2.9, -0.04, ROOM.z0 + 0.5); elder.g.rotation.y = -Math.PI / 2;
+elder.lower.visible = false; elder.seated.visible = true;
+const lady = person({ body: mat.saree2, saree: true, bun: true }); lady.g.position.set(-1.6, 0, ROOM.z0 + 0.5); lady.g.rotation.y = -Math.PI / 2;
+lady.lower.visible = false; lady.seated.visible = true;
+for (const p of [elder, lady]) { p.g.position.y = -SIT; scene.add(p.g); }
+// a newspaper for the elder, for a bit of life
+const paperSheet = add(rbox(0.36, 0.26, 0.01, mat.paper, 0.005), elder.g); paperSheet.position.set(0.32, 1.12, 0); paperSheet.rotation.set(0, Math.PI / 2, -0.25);
+
+// ---------- the Lakshan kiosk and stool ----------
+const KIOSK = new THREE.Vector3(0.4, 0, 0.9), STOOL = new THREE.Vector3(1.3, 0, 0.62);
+const kiosk = new THREE.Group(); scene.add(kiosk); kiosk.position.copy(KIOSK); kiosk.rotation.y = -0.45; // screen turned toward the room
+add(cyl(0.34, 0.38, 0.06, mat.kiosk, 40), kiosk).position.y = 0.03;
+add(cyl(0.06, 0.06, 1.25, mat.metal, 20), kiosk).position.y = 0.68;
+const head = add(rbox(0.16, 0.62, 0.98, mat.kiosk, 0.06), kiosk); head.position.set(0, 1.55, 0); head.rotation.z = 0.18;
+const screenMesh = add(new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.5), new THREE.MeshBasicMaterial({ map: screen.t, toneMapped: false })), head, false);
+screenMesh.position.x = 0.081; screenMesh.rotation.y = Math.PI / 2;
+const slot = add(rbox(0.03, 0.03, 0.3, mat.black, 0.01), head, false); slot.position.set(0.08, -0.29, 0);
+const slip = add(rbox(0.005, 0.2, 0.18, mat.paper, 0.002), head, false); slip.position.set(0.09, -0.3, 0); slip.visible = false;
+const stool = new THREE.Group(); scene.add(stool); stool.position.copy(STOOL);
+add(cyl(0.2, 0.22, 0.03, mat.metal, 28), stool).position.y = 0.015;
+add(cyl(0.04, 0.04, 0.42, mat.metal, 14), stool).position.y = 0.24;
+add(cyl(0.21, 0.21, 0.07, mat.kiosk, 32), stool).position.y = 0.48;
+
+// ---------- the patient ----------
+const pat = person({ body: mat.saree, saree: true, bun: true });
+scene.add(pat.g);
+// sound rings in front of her mouth, and the speech bubble (a sprite)
+const rings = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.012, 8, 32, Math.PI * 0.9), mat.wave.clone()); r.rotation.y = Math.PI / 2; r.rotation.z = -Math.PI * 0.45; pat.head.add(r); return r; });
+const bubbleTex = canvasTex(512, 160);
+{ const g = bubbleTex.g; g.fillStyle = "#fff"; g.strokeStyle = "#0b6b52"; g.lineWidth = 8; g.beginPath(); g.roundRect(8, 8, 496, 120, 28); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(90, 124); g.lineTo(60, 156); g.lineTo(130, 126); g.fill(); g.font = "700 58px 'Noto Sans Bengali', sans-serif"; g.fillStyle = "#123"; g.textAlign = "center"; g.fillText("চার দিন ধরে জ্বর…", 256, 88); bubbleTex.t.needsUpdate = true; }
+const bubble = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubbleTex.t, transparent: true, opacity: 0, depthTest: false, toneMapped: false }));
+bubble.scale.set(1.3, 0.41, 1); bubble.renderOrder = 10; scene.add(bubble);
+
+// ---------- the story ----------
+const T = 26;
+const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const lerp = (a, b, t) => a + (b - a) * t;
+const PATH_IN = [[-5.4, 0.55], [-4.2, 0.55], [-2.6, 0.55], [-1.0, 0.2], [0.55, 0.15], [STOOL.x, STOOL.z - 0.25], [STOOL.x, STOOL.z]];
+const PATH_OUT = [[STOOL.x, STOOL.z], [STOOL.x + 0.3, -0.8], [DR.x, -2.1], [DR.x, ROOM.z0 + 0.2]];
+function along(path, t) {
+  const segs = []; let total = 0;
+  for (let i = 1; i < path.length; i++) { const l = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); segs.push(l); total += l; }
+  let d = ease(t) * total;
+  for (let i = 0; i < segs.length; i++) { if (d <= segs[i]) { const f = segs[i] ? d / segs[i] : 0; const a = path[i], b = path[i + 1]; return { x: lerp(a[0], b[0], f), z: lerp(a[1], b[1], f), dir: Math.atan2(-(b[1] - a[1]), b[0] - a[0]) }; } d -= segs[i]; }
+  const a = path[path.length - 2], b = path[path.length - 1]; return { x: b[0], z: b[1], dir: Math.atan2(-(b[1] - a[1]), b[0] - a[0]) };
+}
+const beats = [
+  [0, "The doors open. A patient arrives at the OPD."],
+  [3.2, "She follows the yellow tape to the <b>Lakshan</b> kiosk."],
+  [9.4, "She sits. The kiosk greets her in Bengali, Hindi and English."],
+  [11.4, "She describes the problem in her own words: “চার দিন ধরে জ্বর…”"],
+  [16.4, "Lakshan understands, sends five English lines to the doctor, and prints token <b>A-017</b>."],
+  [19.6, "The board calls <b>A-017</b>. Off she goes to the doctor."],
+];
+const say = document.getElementById("say"), dots = document.getElementById("dots");
+dots.innerHTML = beats.map(() => "<i></i>").join("");
+
+function drawScreen(state, t) {
+  const g = screen.g, W = 512, H = 320;
+  g.fillStyle = "#0f3d31"; g.fillRect(0, 0, W, H);
+  g.textAlign = "center"; g.fillStyle = "#fff";
+  if (state === "idle") {
+    g.font = "700 84px 'Noto Sans Bengali', sans-serif"; g.fillText("লক্ষণ", W / 2, 130);
+    g.font = "34px 'Noto Sans Devanagari','Noto Sans Bengali', sans-serif"; g.fillStyle = "#bfe9d7"; g.fillText("कहिए · বলুন · Speak", W / 2, 190);
+    g.fillStyle = "#ffd166"; g.beginPath(); g.arc(W / 2, 250, 22 + Math.sin(t * 3) * 3, 0, Math.PI * 2); g.fill();
+  } else if (state === "ask") {
+    g.font = "600 40px 'Noto Sans Bengali', sans-serif"; g.fillText("আপনার সমস্যার কথা", W / 2, 80); g.fillText("নিজের ভাষায় বলুন", W / 2, 130);
+    g.fillStyle = "#ffd166";
+    for (let i = 0; i < 9; i++) { const h = 14 + (t > 11.4 && t < 16 ? (Math.sin(t * 13 + i * 1.7) * 0.5 + 0.5) * 90 : 0); g.beginPath(); g.roundRect(W / 2 - 150 + i * 34, 270 - h, 18, h, 9); g.fill(); }
+  } else {
+    g.fillStyle = "#2fbf71"; g.beginPath(); g.arc(W / 2, 120, 62, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#fff"; g.lineWidth = 14; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(W / 2 - 28, 120); g.lineTo(W / 2 - 6, 142); g.lineTo(W / 2 + 32, 98); g.stroke();
+    g.fillStyle = "#fff"; g.font = "700 52px 'Noto Sans Bengali', sans-serif"; g.fillText("টোকেন A-017", W / 2, 262);
+  }
+  screen.t.needsUpdate = true;
+}
+function drawBoard(text, flash) {
+  const g = board.g; g.fillStyle = "#14201b"; g.fillRect(0, 0, 512, 128);
+  g.font = "700 64px Consolas, ui-monospace, monospace"; g.textAlign = "center"; g.fillStyle = flash ? "#fff36b" : "#7ee0a8"; g.fillText(text, 256, 86);
+  board.t.needsUpdate = true;
+}
+
+let lastScreen = "", lastBoard = "";
+function draw(t) {
+  // doors
+  const open = t < 5 ? ease(t / 1.6) : 1 - ease((t - 5) / 1.4);
+  leafA.position.z = DOOR.z0 + leafW / 2 - open * 0.7; leafB.position.z = DOOR.z0 + leafW * 1.5 + open * 0.7;
+  // patient
+  let pos, walking = false, seated = 0;
+  if (t < 9.4) { pos = along(PATH_IN, (t - 0.8) / 8.6); walking = t > 0.8 && t < 9.2; }
+  else if (t < 19.6) { pos = { x: STOOL.x, z: STOOL.z, dir: Math.atan2(-(KIOSK.z - STOOL.z), KIOSK.x - STOOL.x) }; seated = ease((t - 9.4) / 0.7) * (1 - ease((t - 19.0) / 0.6)); }
+  else { pos = along(PATH_OUT, (t - 19.6) / 4.6); walking = t < 24.1; }
+  const phase = t * 6.4, step = walking ? Math.sin(phase) : 0;
+  pat.g.position.set(pos.x, (walking ? Math.abs(Math.cos(phase)) * 0.025 : 0) - seated * SIT, pos.z);
+  // turn smoothly toward the direction of travel
+  let want = pos.dir, cur = pat.g.rotation.y; let diff = ((want - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  pat.g.rotation.y = cur + diff * 0.12;
+  pat.lower.visible = seated < 0.5; pat.seated.visible = seated >= 0.5;
+  pat.arms[0].rotation.z = step * 0.45; pat.arms[1].rotation.z = -step * 0.45;
+  pat.head.rotation.z = seated ? Math.sin(t * 1.3) * 0.05 : 0;
+  const visible = (t < 0.8 ? ease(t / 0.8) : 1) * (t > 24 ? 1 - ease((t - 24) / 1.2) : 1);
+  pat.g.visible = visible > 0.02; pat.g.scale.setScalar(0.92 + 0.08 * visible);
+  // bench people breathe and glance
+  elder.head.rotation.y = Math.sin(t * 0.6) * 0.25; lady.head.rotation.y = -0.3 + Math.sin(t * 0.45 + 1) * 0.35;
+  elder.torso.scale.y = 1 + Math.sin(t * 1.8) * 0.012; lady.torso.scale.y = 1 + Math.sin(t * 1.6 + 2) * 0.012;
+  // kiosk screen
+  const state = t > 16.4 && t < 23.4 ? "done" : t > 9.8 && t < 16.4 ? "ask" : "idle";
+  if (state !== "done" || lastScreen !== "done") drawScreen(state, t);
+  lastScreen = state;
+  // voice
+  const talking = t > 11.4 && t < 16;
+  rings.forEach((r, i) => { const k = ((t * 1.4 + i / 3) % 1); r.scale.setScalar(0.6 + k * 1.6); r.position.x = 0.22 + k * 0.25; r.material.opacity = talking ? (1 - k) * 0.85 : 0; });
+  bubble.position.set(pos.x + 0.45, 1.95 - seated * SIT + 0.4, pos.z + 0.1);
+  bubble.material.opacity = ease((t - 11.8) / 0.5) * (1 - ease((t - 15.8) / 0.5));
+  // token slip
+  slip.visible = t > 16.9 && t < 23.4; slip.position.x = 0.09 + ease((t - 17) / 1.2) * 0.12;
+  // board and doctor's door
+  const call = t > 19.2 && t < 25.5, text = call ? "NOW · A-017" : "NOW · A-016", flash = call && t < 21 && Math.floor(t * 2.5) % 2 === 0;
+  if (text + flash !== lastBoard) { drawBoard(text, flash); lastBoard = text + flash; }
+  drDoor.position.x = DR.x - ease((t - 22.6) / 0.8) * (1 - ease((t - 25) / 0.8)) * 0.95;
+  // clock: real time
+  const now = new Date(), m = (now.getMinutes() + now.getSeconds() / 60) / 60, h = ((now.getHours() % 12) + m) / 12;
+  minHand.rotation.z = -m * Math.PI * 2; hourHand.rotation.z = -h * Math.PI * 2;
+  // camera: a slow drift, pushing in on the kiosk while she talks, back out for the call
+  const focus = ease((t - 9.6) / 1.6) * (1 - ease((t - 18.6) / 1.6));
+  const orbit = 0.6 + Math.sin(t / T * Math.PI * 2) * 0.12;
+  const dist = lerp(17.5, 9.2, focus);
+  const target = new THREE.Vector3(lerp(-0.3, KIOSK.x + 0.2, focus), lerp(1.0, 1.25, focus), lerp(-0.2, 0.6, focus));
+  camera.position.set(target.x + Math.sin(orbit) * dist, target.y + lerp(9.5, 4.4, focus), target.z + Math.cos(orbit) * dist);
+  camera.lookAt(target);
+  // caption
+  const i = beats.filter(([at]) => t >= at).length - 1;
+  if (say.dataset.i !== String(i)) { say.dataset.i = String(i); say.innerHTML = beats[i][1]; [...dots.children].forEach((d, j) => d.classList.toggle("on", j <= i)); }
+}
+
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 1 ? 40 : 28; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+const fixed = new URLSearchParams(location.search).get("t");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const start = performance.now();
+document.fonts.ready.then(() => {
+  if (fixed !== null) { for (let k = 0; k < 40; k++) draw(+fixed); renderer.render(scene, camera); return; }
+  if (still) { draw(13); renderer.render(scene, camera); return; }
+  renderer.setAnimationLoop(() => { draw(((performance.now() - start) / 1000) % T); renderer.render(scene, camera); });
+});
+try { parent.postMessage({ lakshanAttract: "ready" }, location.origin); } catch (e) {}
+window.__seek = (t) => { renderer.setAnimationLoop(null); for (let k = 0; k < 40; k++) draw(t); renderer.render(scene, camera); };
+</script>
+</body>
+</html>

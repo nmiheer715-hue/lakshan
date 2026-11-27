@@ -1,0 +1,69 @@
+{
+  "_about": "Training data for the follow-up topic classifier. Each example is something a patient might say, in English, Hindi, Bengali or romanised Hinglish/Banglish, labelled with the topic whose follow-up questions should be asked. 'none' holds complaints that need no topic follow-ups. Add examples here and restart: the model retrains at startup.",
+  "fever": [
+    "I have fever for three days", "high temperature since yesterday", "my body is hot and I feel cold",
+    "fever comes every evening", "fever with body ache", "the child has had fever since morning",
+    "बुखार है", "तीन दिन से तेज़ बुखार", "शरीर गरम है और ठंड लगती है", "रात को बुखार आता है", "बदन तप रहा है",
+    "bukhar hai", "teen din se bukhar", "badan garam hai",
+    "জ্বর হয়েছে", "তিন দিন ধরে জ্বর", "গা গরম লাগছে", "রাতে জ্বর আসে", "গায়ে খুব তাপ",
+    "jor hoyeche", "tin din dhore jor", "gaa gorom"
+  ],
+  "cough": [
+    "I have a cough", "cough with phlegm", "dry cough at night", "coughing for a month", "my chest is congested and I keep coughing",
+    "खांसी है", "सूखी खांसी", "बलगम वाली खांसी", "रात को खांसी आती है", "बहुत दिन से खांसी",
+    "khansi hai", "sukhi khansi", "balgam aata hai",
+    "কাশি হচ্ছে", "শুকনো কাশি", "কফ উঠছে", "রাতে কাশি বাড়ে", "অনেক দিন ধরে কাশি",
+    "kashi hocche", "kof uthche"
+  ],
+  "stomach": [
+    "stomach pain", "pain in my belly", "I am vomiting", "loose motions since morning", "diarrhoea for two days",
+    "acidity and gas", "acute stomach ache", "nausea and vomiting",
+    "पेट में दर्द", "उल्टी हो रही है", "दस्त लगे हैं", "पेट खराब है", "गैस और जलन", "जी मिचलाता है",
+    "pet me dard", "ulti ho rahi hai", "dast lage hain",
+    "পেটে ব্যথা", "বমি হচ্ছে", "পাতলা পায়খানা হচ্ছে", "পেট খারাপ", "গ্যাস আর অম্বল", "বমি বমি লাগছে",
+    "pete byatha", "bomi hocche", "pet kharap"
+  ],
+  "headache": [
+    "headache", "my head is paining", "severe pain in head", "migraine since yesterday", "head feels heavy",
+    "सिर दर्द", "सिर में तेज़ दर्द", "माथा फट रहा है", "सिर भारी है", "आधे सिर में दर्द",
+    "sir dard", "sar me dard", "matha dukh raha hai",
+    "মাথাব্যথা", "মাথা ধরেছে", "মাথায় খুব যন্ত্রণা", "মাথা ভার লাগছে", "আধকপালে ব্যথা",
+    "matha byatha", "matha dhoreche"
+  ],
+  "injury": [
+    "I fell down", "I fell from the stairs", "accident on the road", "I got cut with a knife", "my leg got hurt at work",
+    "something fell on my foot", "twisted my ankle",
+    "मैं गिर गया", "सीढ़ी से गिरी", "चोट लगी है", "एक्सीडेंट हो गया", "हाथ कट गया", "मोच आ गई",
+    "gir gaya", "chot lagi hai", "accident ho gaya",
+    "পড়ে গেছি", "সিঁড়ি থেকে পড়ে গেছি", "আঘাত লেগেছে", "হাত কেটে গেছে", "দুর্ঘটনা হয়েছে", "পা মচকে গেছে",
+    "pore gechi", "chot legeche"
+  ],
+  "sugar": [
+    "I have sugar", "diabetes patient", "my sugar is high", "I take tablets for sugar", "feeling very thirsty and passing urine often",
+    "शुगर है", "डायबिटीज़ है", "शुगर बढ़ी हुई है", "शुगर की गोली खाता हूँ", "बहुत प्यास लगती है",
+    "sugar hai", "sugar badh gayi", "diabetes ki dawai",
+    "সুগার আছে", "ডায়াবেটিস আছে", "সুগার বেড়েছে", "সুগারের ওষুধ খাই", "খুব জল তেষ্টা পায়",
+    "sugar ache", "sugarer osudh khai"
+  ],
+  "urine": [
+    "burning when passing urine", "pain while urinating", "I pass urine again and again", "blood in urine",
+    "पेशाब में जलन", "बार बार पेशाब", "पेशाब करते समय दर्द", "पेशाब रुक रुक कर आता है",
+    "peshab me jalan", "baar baar peshab",
+    "প্রস্রাবে জ্বালা", "বারবার প্রস্রাব হয়", "প্রস্রাবের সময় ব্যথা", "পেচ্ছাপে জ্বালা",
+    "peccap e jala", "baar baar proshrab"
+  ],
+  "women": [
+    "my periods are late", "heavy bleeding during periods", "white discharge", "pain during my period", "missed my period",
+    "माहवारी समय पर नहीं आई", "पीरियड में बहुत दर्द", "सफ़ेद पानी आता है", "महीना नहीं आया",
+    "period late hai", "mahina nahi aaya",
+    "মাসিক দেরিতে হচ্ছে", "পিরিয়ডে খুব ব্যথা", "সাদা স্রাব হচ্ছে", "মাসিক বন্ধ",
+    "masik deri", "period hoyni"
+  ],
+  "none": [
+    "I need a medicine refill", "routine check up", "I came for my report", "my knee hurts when I walk", "back pain for a month",
+    "itching on my hands", "my eyes are red", "ear pain", "I feel weak and tired", "toothache",
+    "दवाई लेनी है", "रिपोर्ट दिखानी है", "घुटने में दर्द", "कमर दर्द", "आँख लाल है", "कान में दर्द", "कमज़ोरी लगती है", "दाँत में दर्द",
+    "ওষুধ নিতে এসেছি", "রিপোর্ট দেখাতে এসেছি", "হাঁটুতে ব্যথা", "কোমরে ব্যথা", "চোখ লাল", "কানে ব্যথা", "দুর্বল লাগছে", "দাঁতে ব্যথা",
+    "kamar dard", "ghutne me dard", "komore byatha"
+  ]
+}

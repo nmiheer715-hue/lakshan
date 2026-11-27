@@ -1,0 +1,12 @@
+{
+  "_about": "Held-out phrases, never used for training. Used to measure how well the full system (keywords + classifier) picks follow-up topics.",
+  "fever": ["bukhaar aa raha hai", "fever and shivering at night", "চার দিন জ্বর আর গা ব্যথা", "तेज बुखार और कंपकंपी"],
+  "cough": ["khaansi ruk nahi rahi", "cough for two weeks with yellow phlegm", "রাতভর কাশি", "बलगम के साथ खांसी"],
+  "stomach": ["pet mein bahut dard hai", "vomiting since last night", "পেট মোচড় দিচ্ছে আর বমি", "उल्टी और दस्त दोनों"],
+  "headache": ["sar phat raha hai", "terrible headache since morning", "মাথা যন্ত্রণায় ফেটে যাচ্ছে", "सिर में भयंकर दर्द"],
+  "injury": ["bike se gir gaya", "I slipped and fell in the bathroom", "সাইকেল থেকে পড়ে হাতে চোট", "मशीन में हाथ कट गया"],
+  "sugar": ["meri sugar 300 hai", "diabetic, sugar not controlled", "সুগার অনেক বেশি", "शुगर कंट्रोल नहीं हो रही"],
+  "urine": ["peshab mein bahut jalan", "burning urine since two days", "প্রস্রাবে জ্বালাপোড়া", "बार-बार पेशाब जाना पड़ता है"],
+  "women": ["do mahine se period nahi aaya", "my period is very painful this month", "মাসিকের সময় অনেক ব্যথা", "पीरियड बहुत ज़्यादा आ रहा है"],
+  "none": ["need my BP medicine", "shoulder pain for a week", "চোখে কম দেখি", "पैरों में सूजन"]
+}

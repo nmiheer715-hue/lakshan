@@ -1,0 +1,177 @@
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --ink: #1d2320;
+  --muted: #5d6762;
+  --line: #e2ded4;
+  --accent: #0f6b55;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f1ec;
+  --danger: #b3261e;
+  --danger-soft: #fbe9e7;
+  --warn: #8a5a00;
+  --warn-soft: #fff4d6;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 16px rgb(0 0 0 / 5%);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121614;
+    --surface: #1b211e;
+    --ink: #eef2ef;
+    --muted: #a3ada8;
+    --line: #2d3531;
+    --accent: #4fc1a0;
+    --accent-ink: #0b1c16;
+    --accent-soft: #1c3029;
+    --danger: #ff8a80;
+    --danger-soft: #3a1d1b;
+    --warn: #ffcf66;
+    --warn-soft: #342a12;
+    color-scheme: dark;
+  }
+}
+/* The patient kiosk is always light and high contrast, whatever the device setting:
+   kiosks stand in bright, crowded halls. The doctor view follows the system theme. */
+body.kiosk {
+  --bg: #f4f2ec;
+  --surface: #ffffff;
+  --ink: #111614;
+  --muted: #4a5450;
+  --line: #d6d1c4;
+  --accent: #0b6b52;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f0ea;
+  --danger: #a51d16;
+  --danger-soft: #fbe6e3;
+  --warn: #7a4f00;
+  --warn-soft: #fff1cc;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.5 "Noto Sans", "Noto Sans Bengali", "Noto Sans Devanagari", "Noto Sans Oriya", system-ui, sans-serif;
+}
+header.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.brand { font-weight: 700; font-size: 20px; letter-spacing: 0.2px; }
+.brand small { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 8px; }
+.bar a { color: var(--accent); font-size: 15px; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+.notice {
+  background: var(--warn-soft); color: var(--warn); border-radius: var(--radius);
+  padding: 10px 14px; font-size: 15px; margin-bottom: 16px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 22px;
+}
+.prompt { font-size: 30px; line-height: 1.35; font-weight: 600; margin: 4px 0 18px; }
+.step-count { color: var(--muted); font-size: 15px; }
+.langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+button {
+  font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); padding: 12px 16px;
+}
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.lang { font-size: 24px; padding: 18px 10px; }
+button.lang small { display: block; font-size: 14px; color: var(--muted); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.ghost { background: transparent; }
+button:disabled { opacity: 0.5; cursor: default; }
+.mic {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 168px; height: 168px; border-radius: 50%; margin: 8px auto 12px;
+  background: var(--accent); color: var(--accent-ink); border: none; font-size: 18px; font-weight: 600;
+  touch-action: none; user-select: none; transition: transform 0.12s ease;
+}
+.mic svg { width: 56px; height: 56px; }
+.mic.recording { background: var(--danger); transform: scale(1.06); }
+.mic.busy { opacity: 0.6; }
+.levels { display: flex; gap: 4px; justify-content: center; height: 28px; align-items: flex-end; margin-bottom: 8px; }
+.levels span { width: 6px; background: var(--accent); border-radius: 3px; height: 4px; transition: height 0.08s linear; }
+.status { text-align: center; color: var(--muted); min-height: 28px; }
+.heard { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.heard .en { color: var(--muted); font-size: 15px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row.center { justify-content: center; }
+.yesno button { font-size: 26px; min-width: 140px; padding: 16px; }
+.type-box { display: flex; gap: 8px; margin-top: 12px; }
+.type-box input { flex: 1; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.token-input { font: inherit; font-size: 22px; width: 140px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.big-token { font-size: 64px; font-weight: 700; text-align: center; margin: 12px 0; }
+.hidden { display: none !important; }
+.type-field { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); margin-top: 4px; }
+.who { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.who strong { color: var(--ink); }
+
+/* Kiosk details */
+.staff-btn { display: flex; gap: 6px; align-items: center; font-size: 14px; padding: 6px 10px; color: var(--muted); }
+.staff-btn svg { width: 18px; height: 18px; }
+.staff-panel { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 20px; background: var(--warn-soft); border-bottom: 1px solid var(--line); font-size: 15px; }
+.staff-panel a { color: var(--accent); }
+.welcome { display: grid; gap: 2px; text-align: center; margin: 4px 0 8px; }
+.welcome span { font-size: 22px; font-weight: 600; }
+.welcome span[lang="en"] { font-size: 17px; font-weight: 400; color: var(--muted); }
+.fine { color: var(--muted); font-size: 14px; text-align: center; margin: 14px 0 0; }
+.kiosk-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 18px; font-size: 13px; color: var(--muted); }
+button.link { border: none; background: none; color: var(--muted); text-decoration: underline; font-size: 13px; padding: 4px; }
+button.small { font-size: 15px; padding: 6px 12px; }
+.step-top { display: flex; align-items: center; gap: 14px; }
+.progress { flex: 1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s ease; }
+.hear-again { display: flex; gap: 6px; align-items: center; font-size: 16px; }
+.hear-again svg { width: 22px; height: 22px; }
+.pictogram { display: flex; justify-content: center; margin: 14px 0 0; }
+.pictogram svg { width: 76px; height: 76px; color: var(--danger); }
+.choice { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 12px 0 4px; }
+.choice button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 132px; padding: 14px 18px; font-size: 20px; border-width: 2px; }
+.choice button b { font-size: 34px; line-height: 1; }
+.choice .yes { border-color: var(--accent); color: var(--accent); }
+.choice .no { border-color: var(--muted); }
+
+/* Welcome ("attract") screen over the kiosk */
+.attract { position: fixed; inset: 0; z-index: 50; background: #f4efe4; }
+.attract iframe { width: 100%; height: 100%; border: 0; display: block; }
+.attract-tap { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; padding: 0; cursor: pointer; }
+.attract-pill { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; justify-content: center;
+  padding: 12px 22px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 28px #0b6b5240; animation: attract-pulse 2.4s ease-in-out infinite; }
+.attract-pill span { font-size: 20px; font-weight: 600; }
+.attract-pill span[lang="en"] { font-size: 16px; font-weight: 400; opacity: .9; }
+@keyframes attract-pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .attract-pill { animation: none; } }
+
+/* Doctor view */
+main.wide { max-width: 1100px; }
+.queue { display: grid; gap: 14px; }
+.patient { padding: 18px 20px; }
+.patient.red { border-left: 6px solid var(--danger); }
+.patient.amber { border-left: 6px solid var(--warn); }
+.patient.seen { opacity: 0.6; }
+.patient h3 { margin: 0; font-size: 22px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pill { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pill.red { background: var(--danger-soft); color: var(--danger); }
+.pill.amber { background: var(--warn-soft); color: var(--warn); }
+.lines { margin: 12px 0 6px; display: grid; grid-template-columns: 190px 1fr; gap: 4px 14px; }
+.lines dt { color: var(--muted); font-size: 15px; }
+.lines dd { margin: 0; }
+.lines dd.danger { color: var(--danger); font-weight: 700; }
+.lines dd.warn { color: var(--warn); font-weight: 700; }
+details { margin-top: 8px; }
+details summary { cursor: pointer; color: var(--accent); font-size: 15px; }
+.transcript { font-size: 15px; margin: 8px 0; }
+.transcript div { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.transcript .q { color: var(--muted); }
+textarea { width: 100%; min-height: 70px; font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.plan-out { background: var(--accent-soft); padding: 10px 12px; border-radius: 10px; margin-top: 8px; }
+@media (max-width: 600px) {
+  .prompt { font-size: 24px; }
+  .lines { grid-template-columns: 1fr; }
+  .lines dt { margin-top: 6px; }
+}

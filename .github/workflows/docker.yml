@@ -1,0 +1,38 @@
+# Proves the judges' one-command start works: build with docker compose,
+# start with no keys, and check both screens and the demo data respond.
+name: docker-compose-check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  compose-up:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python3 -m unittest discover tests
+      - name: Start with docker compose (no .env, no keys)
+        run: docker compose up -d --build
+      - name: Wait for the server
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/config && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Check screens and demo data
+        run: |
+          curl -fsS http://localhost:8000/ | grep -q "Patient kiosk"
+          curl -fsS http://localhost:8000/login | grep -q "Doctor login"
+          # the doctor view needs a login: without one the queue is refused
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/queue)" = "401"
+          curl -fsS -c cookies.txt -H 'Content-Type: application/json' \
+            -d '{"username":"dr.kavya","password":"lakshan-demo"}' http://localhost:8000/api/login
+          curl -fsS -b cookies.txt http://localhost:8000/doctor | grep -q "Doctor view"
+          curl -fsS -b cookies.txt http://localhost:8000/api/queue | grep -q "A-014"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs

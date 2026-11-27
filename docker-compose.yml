@@ -1,0 +1,15 @@
+services:
+  lakshan:
+    build: .
+    ports:
+      - "8000:8000"
+    # Optional: put SARVAM_API_KEY=... in a .env file next to this one.
+    # Without it the app still starts in demo mode with sample patients.
+    environment:
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+    volumes:
+      - lakshan-data:/srv/data
+    restart: unless-stopped
+
+volumes:
+  lakshan-data:

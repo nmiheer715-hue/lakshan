@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lakshan · Patient kiosk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<!-- "kiosk" forces the light, high-contrast theme: kiosks stand in bright halls. -->
+<body class="kiosk">
+  <header class="bar">
+    <div class="brand">Lakshan</div>
+    <button class="ghost staff-btn" id="staffBtn" aria-expanded="false" aria-controls="staffPanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      Staff
+    </button>
+  </header>
+
+  <!-- Staff-only controls, hidden from patients until a staff member opens them -->
+  <div class="staff-panel hidden" id="staffPanel">
+    <label for="token">Token number</label>
+    <input id="token" class="token-input" autocomplete="off">
+    <a href="/doctor">Doctor view</a>
+  </div>
+
+  <main>
+    <!-- Start: patient picks a language or just speaks -->
+    <section id="startScreen" class="card">
+      <div class="welcome" id="welcomeText">
+        <span lang="bn">আপনার ভাষা বেছে নিন, বা কথা বলুন</span>
+        <span lang="hi">अपनी भाषा चुनिए, या बोलिए</span>
+        <span lang="en">Choose your language, or just speak</span>
+      </div>
+      <button class="mic" id="speakToStart" aria-label="Hold and speak in your language">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+      </button>
+      <div class="langs" id="langGrid"></div>
+      <p class="fine">Lakshan helps the doctor understand you. It does not diagnose or give medical advice.</p>
+    </section>
+
+    <!-- One question at a time -->
+    <section id="stepScreen" class="card hidden">
+      <div class="step-top">
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progress"><span id="progressFill"></span></div>
+        <button class="ghost hear-again" id="replayBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+          <span id="replayLabel">Hear again</span>
+        </button>
+      </div>
+      <div class="pictogram hidden" id="pictogram" aria-hidden="true"></div>
+      <p class="prompt" id="promptText"></p>
+      <button class="mic" id="micBtn" aria-label="Hold to speak">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        <span id="micLabel">Hold to speak</span>
+      </button>
+      <div class="levels" id="levels" aria-hidden="true"></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="heard hidden" id="heard">
+        <div id="heardNative"></div>
+        <div class="en" id="heardEnglish"></div>
+      </div>
+      <!-- Tap answers, always shown for yes/no and gender questions -->
+      <div class="choice hidden" id="yesNo">
+        <button class="yes" data-answer="yes"><b>✓</b><span id="yesLabel">Yes</span></button>
+        <button class="no" data-answer="no"><b>✗</b><span id="noLabel">No</span></button>
+      </div>
+      <div class="choice hidden" id="genderPick">
+        <button data-gender="man"><b>♂</b><span id="manLabel">Man</span></button>
+        <button data-gender="woman"><b>♀</b><span id="womanLabel">Woman</span></button>
+        <button data-gender="other"><b>⚥</b><span id="otherLabel">Other</span></button>
+      </div>
+      <div class="type-box hidden" id="typeBox">
+        <input id="typeInput" placeholder="Type the answer">
+        <button class="primary" id="typeSend">Next</button>
+      </div>
+      <div class="row center" style="margin-top:10px">
+        <button class="ghost small" id="showType">Type instead</button>
+      </div>
+    </section>
+
+    <!-- Done -->
+    <section id="doneScreen" class="card hidden">
+      <p class="prompt" id="doneText"></p>
+      <div class="big-token" id="doneToken"></div>
+      <div class="row center"><button class="primary" id="nextPatient">Next patient</button></div>
+    </section>
+
+    <footer class="kiosk-foot">
+      <span id="keyNotice" class="hidden">Demo mode: no Sarvam key set. Chrome's speech or typing is used.</span>
+      <button class="link" id="playSample">Demo: play a sample patient (Bengali, recorded with Sarvam)</button>
+    </footer>
+  </main>
+  <!-- Welcome screen: plays while the kiosk is idle; any tap or key starts an intake -->
+  <div class="attract hidden" id="attract">
+    <iframe id="attractFrame" title="How Lakshan works: a short animated story" tabindex="-1"></iframe>
+    <button class="attract-tap" id="attractTap" aria-label="Tap anywhere to start">
+      <span class="attract-pill">
+        <span lang="bn">শুরু করতে ছুঁয়ে দিন</span>
+        <span lang="hi">शुरू करने के लिए छुएँ</span>
+        <span lang="en">Tap to start</span>
+      </span>
+    </button>
+  </div>
+  <script src="/static/kiosk.js"></script>
+</body>
+</html>

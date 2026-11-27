@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lakshan · Doctor login</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">Lakshan <small>doctor login</small></div>
+    <a href="/">Patient kiosk</a>
+  </header>
+  <main style="max-width:420px">
+    <form class="card" id="loginForm" autocomplete="on">
+      <p class="prompt" style="font-size:24px">Log in to see your patients</p>
+      <label for="username">Username</label>
+      <input id="username" name="username" class="type-field" autocomplete="username" required>
+      <label for="password" style="margin-top:12px;display:block">Password</label>
+      <input id="password" name="password" type="password" class="type-field" autocomplete="current-password" required>
+      <div class="status" id="loginError" role="alert" style="text-align:left;color:var(--danger)"></div>
+      <button class="primary" type="submit" style="width:100%;margin-top:8px">Log in</button>
+    </form>
+    <section class="card hidden" id="demoBox" style="margin-top:14px">
+      <p style="margin:0 0 10px;font-weight:600">Or try a sample doctor</p>
+      <div id="demoList" style="display:grid;gap:10px"></div>
+      <p class="step-count" style="margin-bottom:0">Demo accounts for trying Lakshan. They are switched off in a real deployment.</p>
+    </section>
+  </main>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("loginError");
+      err.textContent = "";
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: e.target.username.value, password: e.target.password.value }),
+      });
+      if (res.ok) return (location.href = "/doctor");
+      const data = await res.json().catch(() => ({}));
+      err.textContent = data.error || "Could not log in.";
+    });
+
+    // One-click sample doctors (only listed while demo accounts are on).
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    fetch("/api/demo-accounts").then((r) => r.json()).then(({ accounts }) => {
+      if (!accounts || !accounts.length) return;
+      document.getElementById("demoList").innerHTML = accounts.map((a) =>
+        `<button type="button" data-user="${esc(a.username)}" style="text-align:left">
+           <strong>${esc(a.name)}</strong><br><span class="step-count">${esc(a.department || "")} · ${esc(a.username)}</span>
+         </button>`).join("");
+      document.getElementById("demoBox").classList.remove("hidden");
+    });
+    document.getElementById("demoList").addEventListener("click", async (e) => {
+      const b = e.target.closest("button[data-user]");
+      if (!b) return;
+      const res = await fetch("/api/demo-login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: b.dataset.user }),
+      });
+      if (res.ok) return (location.href = "/doctor");
+      const data = await res.json().catch(() => ({}));
+      document.getElementById("loginError").textContent = data.error || "Could not log in.";
+    });
+  </script>
+</body>
+</html>

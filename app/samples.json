@@ -1,0 +1,286 @@
+[
+  {
+    "token": "B-102",
+    "lang": "bn-IN",
+    "days_ago": 14,
+    "answers": {
+      "consent": {
+        "native": "হ্যাঁ",
+        "english": "Yes"
+      },
+      "name": {
+        "native": "ঝর্ণা মন্ডল",
+        "english": "Jharna Mondal"
+      },
+      "phone": {
+        "native": "৯০০০০ ১২৩৪৫",
+        "english": "90000 12345"
+      },
+      "gender": {
+        "native": "মহিলা",
+        "english": "Woman"
+      },
+      "age": {
+        "native": "৪৫",
+        "english": "45"
+      },
+      "complaint": {
+        "native": "পায়ে ঝিনঝিন করে, ঘুম হয় না।",
+        "english": "Tingling in my feet, I can't sleep."
+      },
+      "danger_chest": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_breath": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_bleed": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_faint": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_preg": {
+        "native": "না",
+        "english": "No"
+      },
+      "since": {
+        "native": "এক সপ্তাহ",
+        "english": "One week"
+      },
+      "severity": {
+        "native": "চার",
+        "english": "Four"
+      },
+      "meds": {
+        "native": "সুগারের সাদা ট্যাবলেট",
+        "english": "A white sugar tablet"
+      },
+      "allergies": {
+        "native": "না",
+        "english": "No"
+      }
+    },
+    "plan": {
+      "english": "Fasting sugar test. Continue metformin 500 mg twice a day. Review in two weeks.",
+      "native": "খালি পেটে সুগার পরীক্ষা করান। মেটফরমিন ৫০০ মিলিগ্রাম দিনে দুবার চালিয়ে যান। দুই সপ্তাহ পরে আবার দেখাবেন।",
+      "back": "Get a fasting sugar test. Continue metformin 500 mg twice a day. Come back after two weeks."
+    }
+  },
+  {
+    "token": "A-014",
+    "lang": "bn-IN",
+    "answers": {
+      "consent": {
+        "native": "হ্যাঁ",
+        "english": "Yes"
+      },
+      "name": {
+        "native": "ঝর্ণা মন্ডল",
+        "english": "Jharna Mondal"
+      },
+      "phone": {
+        "native": "৯০০০০ ১২৩৪৫",
+        "english": "90000 12345"
+      },
+      "gender": {
+        "native": "মহিলা",
+        "english": "Woman"
+      },
+      "age": {
+        "native": "৪৫",
+        "english": "45"
+      },
+      "complaint": {
+        "native": "তিন সপ্তাহ ধরে পা জ্বলছে, মাথা ঘোরে। সুগারের ওষুধ খাই কিন্তু নাম মনে নেই।",
+        "english": "My feet have been burning for three weeks and I feel dizzy. I take a sugar medicine but don't remember the name."
+      },
+      "danger_chest": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_breath": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_bleed": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_faint": {
+        "native": "না",
+        "english": "No"
+      },
+      "danger_preg": {
+        "native": "না",
+        "english": "No"
+      },
+      "since": {
+        "native": "তিন সপ্তাহ",
+        "english": "Three weeks"
+      },
+      "severity": {
+        "native": "ছয়",
+        "english": "Six"
+      },
+      "meds": {
+        "native": "সাদা রঙের সুগারের ট্যাবলেট, দিনে দুবার",
+        "english": "A white sugar tablet, twice a day"
+      },
+      "allergies": {
+        "native": "না, জানা নেই",
+        "english": "No, not that I know"
+      }
+    },
+    "plan": {
+      "english": "Sugar test today at counter 4. Keep taking your sugar tablet twice a day. Come back on Monday with the report.",
+      "native": "আজ ৪ নম্বর কাউন্টারে সুগার পরীক্ষা করান। সুগারের ট্যাবলেট দিনে দুবার খেতে থাকুন। সোমবার রিপোর্ট নিয়ে আবার আসুন।",
+      "back": "Get a sugar test at counter number 4 today. Keep taking the sugar tablet twice a day. Come again on Monday with the report."
+    }
+  },
+  {
+    "token": "A-015",
+    "lang": "hi-IN",
+    "answers": {
+      "consent": {
+        "native": "हाँ",
+        "english": "Yes"
+      },
+      "name": {
+        "native": "रमेश यादव",
+        "english": "Ramesh Yadav"
+      },
+      "phone": {
+        "native": "नहीं",
+        "english": "No"
+      },
+      "gender": {
+        "native": "पुरुष",
+        "english": "Man"
+      },
+      "age": {
+        "native": "52",
+        "english": "52"
+      },
+      "complaint": {
+        "native": "कल रात से सीने में दबाव जैसा दर्द है, बाएँ हाथ तक जाता है।",
+        "english": "Since last night I have a pressure-like pain in my chest that goes to my left arm."
+      },
+      "danger_chest": {
+        "native": "हाँ",
+        "english": "Yes"
+      },
+      "danger_breath": {
+        "native": "थोड़ी सी",
+        "english": "A little"
+      },
+      "danger_bleed": {
+        "native": "नहीं",
+        "english": "No"
+      },
+      "danger_faint": {
+        "native": "नहीं",
+        "english": "No"
+      },
+      "since": {
+        "native": "कल रात से",
+        "english": "Since last night"
+      },
+      "severity": {
+        "native": "आठ",
+        "english": "Eight, 8"
+      },
+      "meds": {
+        "native": "बीपी की गोली",
+        "english": "A blood pressure tablet"
+      },
+      "allergies": {
+        "native": "नहीं",
+        "english": "No"
+      }
+    },
+    "plan": {
+      "english": "Go to the emergency room now. Do not walk; a staff member will take you. Do not eat anything.",
+      "native": "अभी इमरजेंसी कमरे में जाइए। पैदल मत चलिए, स्टाफ आपको ले जाएगा। कुछ भी मत खाइए।",
+      "back": "Go to the emergency room now. Don't walk, the staff will take you. Don't eat anything."
+    }
+  },
+  {
+    "token": "A-016",
+    "lang": "od-IN",
+    "answers": {
+      "consent": {
+        "native": "ହଁ",
+        "english": "Yes"
+      },
+      "name": {
+        "native": "ସବିତା ନାୟକ",
+        "english": "Sabita Nayak"
+      },
+      "phone": {
+        "native": "୭୦୦୦୦ ୫୪୩୨୧",
+        "english": "70000 54321"
+      },
+      "gender": {
+        "native": "ମହିଳା",
+        "english": "Woman"
+      },
+      "age": {
+        "native": "୨୬",
+        "english": "26"
+      },
+      "complaint": {
+        "native": "ଚାରି ଦିନ ହେଲା ଜ୍ୱର ଓ ଦେହ ଦରଜ।",
+        "english": "I have had fever and body ache for four days."
+      },
+      "danger_chest": {
+        "native": "ନା",
+        "english": "No"
+      },
+      "danger_breath": {
+        "native": "ନା",
+        "english": "No"
+      },
+      "danger_bleed": {
+        "native": "ନା",
+        "english": "No"
+      },
+      "danger_faint": {
+        "native": "ନା",
+        "english": "No"
+      },
+      "danger_preg": {
+        "native": "ହଁ, ଦୁଇ ମାସ",
+        "english": "Yes, two months"
+      },
+      "since": {
+        "native": "ଚାରି ଦିନ",
+        "english": "Four days"
+      },
+      "severity": {
+        "native": "ପାଞ୍ଚ",
+        "english": "Five, 5"
+      },
+      "meds": {
+        "native": "ପାରାସିଟାମଲ",
+        "english": "Paracetamol"
+      },
+      "allergies": {
+        "native": "ନା",
+        "english": "No"
+      },
+      "fever_rash": {
+        "native": "ନା",
+        "english": "No"
+      },
+      "fever_chills": {
+        "native": "ହଁ, ରାତିରେ",
+        "english": "Yes, at night"
+      }
+    }
+  }
+]

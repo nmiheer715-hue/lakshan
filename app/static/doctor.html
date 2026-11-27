@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lakshan · Doctor view</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">Lakshan <small>doctor and nurse view</small></div>
+    <div class="who">
+      <span id="whoami"></span>
+      <a href="/">Patient kiosk</a>
+      <button class="ghost" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+  <main class="wide">
+    <div id="keyNotice" class="notice hidden">
+      Demo mode (Sarvam key not set): sample patients with pre-translated plans. Approve one and press "Play to patient" to hear it in your browser's voice. Translating new plans needs the key.
+    </div>
+    <p class="step-count">Intake aid, not a diagnosis. Red: patient said yes to a danger sign, see first. Amber: unclear or mentioned, nurse to confirm. Updates every few seconds.</p>
+    <div class="row" style="margin-bottom:12px">
+      <label><input type="checkbox" id="mineOnly"> Show only my patients and patients nobody has taken</label>
+    </div>
+    <div class="queue" id="queue"></div>
+  </main>
+  <script src="/static/doctor.js"></script>
+</body>
+</html>
