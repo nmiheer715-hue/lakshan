@@ -219,6 +219,15 @@ TEXT = {
 _cache = {}
 
 
+def is_fixed_prompt(text, lang):
+    """True for the kiosk's own wording, which every patient hears the same.
+
+    Read-backs and doctors' plans carry a patient's details and are never fixed.
+    """
+    texts = TEXT.get(lang) or _cache.get(lang) or {}
+    return bool(text) and text in texts.values()
+
+
 def texts_for(lang):
     """All prompt strings for one language, translating once if needed."""
     if lang in TEXT:

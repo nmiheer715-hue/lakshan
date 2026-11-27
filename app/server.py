@@ -155,6 +155,32 @@ STORE = Store(DATA_FILE)
 DEMO_LOGINS_CREATED = auth.ensure_demo_doctors()
 
 
+# Every patient hears the same questions, so their audio is made by Sarvam once
+# and reused. Only the kiosk's fixed wording is kept: read-backs and plans hold a
+# patient's details and are always spoken fresh. Kept in memory, so a restart clears it.
+TTS_CACHE = {}
+TTS_CACHE_MAX = 600
+_tts_lock = threading.Lock()
+
+
+def speak(text, lang):
+    """Returns (base64 audio, came_from_cache)."""
+    fixed = script.is_fixed_prompt(text, lang)
+    key = (lang, sarvam.TTS_MODEL, sarvam.TTS_SPEAKER, text)
+    if fixed:
+        with _tts_lock:
+            audio = TTS_CACHE.get(key)
+        if audio:
+            return audio, True
+    audio = sarvam.text_to_speech(text, lang)
+    if fixed:
+        with _tts_lock:
+            if len(TTS_CACHE) >= TTS_CACHE_MAX:
+                TTS_CACHE.pop(next(iter(TTS_CACHE)))  # drop the oldest entry
+            TTS_CACHE[key] = audio
+    return audio, False
+
+
 SKIP_TRANSLATION = {"name", "phone"}  # names are transliterated, phone numbers are digits
 
 
@@ -310,8 +336,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.handle_stt(q)
             if url.path == "/api/tts":
                 data = self.read_json()
-                audio = sarvam.text_to_speech(data.get("text", ""), data.get("lang", "en-IN"))
-                return self.send_json({"audio": audio})
+                audio, cached = speak(data.get("text", ""), data.get("lang", "en-IN"))
+                return self.send_json({"audio": audio, "cached": cached})
             if url.path == "/api/next":
                 return self.handle_next(self.read_json())
             if url.path == "/api/readback":
