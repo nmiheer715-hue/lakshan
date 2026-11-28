@@ -6,6 +6,7 @@ patients and the kiosk shows "Sarvam key not set" and accepts typed answers.
 """
 
 import json
+import re
 import mimetypes
 import os
 import threading
@@ -81,6 +82,9 @@ class Store:
             "demo": demo,
         }
         with self.lock:
+            # Two kiosks can show the same next number; the first to save keeps it.
+            if not token or any(i["token"] == token for i in self.items if not i.get("demo")):
+                item["token"] = self._next_token_locked()
             self.items.append(item)
             self.save()
         return item
@@ -147,7 +151,12 @@ class Store:
         return {**item, "patient": triage.patient_info(item["answers"]), "history": history, "visit": len(history) + 1}
 
     def next_token(self):
-        return f"A-{len(self.items) + 14:03d}"
+        with self.lock:
+            return self._next_token_locked()
+
+    def _next_token_locked(self):
+        numbers = [int(m.group(1)) for i in self.items if (m := re.fullmatch(r"A-(\d+)", i.get("token", "")))]
+        return f"A-{max(numbers, default=13) + 1:03d}"
 
 
 load_dotenv(ROOT.parent / ".env")
@@ -431,7 +440,7 @@ class Handler(BaseHTTPRequestHandler):
         lang = data.get("lang")
         if lang not in script.LANG_CODES:
             raise ValueError("Unknown language")
-        token = (data.get("token") or STORE.next_token()).strip()[:12]
+        token = (data.get("token") or "").strip()[:12]  # empty or taken: the store picks the next free one
         answers = data.get("answers") or {}
         english_name(answers, lang)
         english_answers(answers, lang)

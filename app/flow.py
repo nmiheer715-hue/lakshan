@@ -26,7 +26,7 @@ TOPICS = [
     ("fever", ["fever", "temperature", "बुखार", "ज्वर", "জ্বর", "ଜ୍ୱର", "ಜ್ವರ", "காய்ச்சல்"], ["fever_rash", "fever_chills"]),
     ("cough", ["cough", "phlegm", "खांसी", "खाँसी", "बलगम", "কাশি", "কফ", "କାଶ", "ಕೆಮ್ಮು", "இருமல்"],
      ["cough_blood", "cough_long"]),
-    ("stomach", ["stomach", "abdomen", "belly", "vomit", "loose motion", "diarrh", "पेट", "उल्टी", "दस्त",
+    ("stomach", ["stomach", "abdomen", "belly", "vomit", "loose motion", "diarrh", "hemorrhoid", "haemorrhoid", "piles", "पेट", "बवासीर", "हेमोरोइड", "पाइल्स", "অর্শ", "পাইলস", "उल्टी", "दस्त",
                  "পেট", "বমি", "পাতলা পায়খানা", "ପେଟ", "ବାନ୍ତି"], ["stomach_blood", "stomach_water"]),
     ("sugar", ["sugar", "diabet", "शुगर", "सुगर", "डायबिटीज", "মধুমেহ", "সুগার", "ডায়াবেটিস"],
      ["sugar_wound", "sugar_check"]),

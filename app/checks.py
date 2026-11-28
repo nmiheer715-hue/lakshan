@@ -48,8 +48,12 @@ def duration_in(text):
 def check(step_id, kind, native, english):
     """None if the answer fits, else the key of a hint to ask again with."""
     native, english = (native or "").strip(), (english or "").strip()
-    if kind in ("yesno", "gender", "phone"):
-        return None  # these have tap buttons, and "no phone" is a fine answer
+    if kind in ("yesno", "gender"):
+        return None  # these have tap buttons
+    if kind == "phone":
+        if triage.parse_phone(native, english) or triage.yes_no(native, english) == "no":
+            return None  # a valid number, or "no phone"
+        return "hint_phone"
     if kind == "name":
         name = triage.clean_name(english) or triage.clean_name(native)
         if _is_filler(native, english, YES_NO) or _is_filler(name, name, YES_NO) or re.search(r"\d", name):

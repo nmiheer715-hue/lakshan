@@ -328,13 +328,14 @@ async function acceptAnswer(answer) {
     return renderStep();
   }
   if (state.phase === "change") {
+    if (answerIsYes(answer) === false) return finish(); // "nothing to change"
     state.corrections.push(answer);
     const prev = state.answers.complaint || { native: "", english: "" };
     state.answers.complaint = { native: `${prev.native} | ${answer.native}`, english: `${prev.english} | Correction: ${answer.english}` };
     return startReadback();
   }
   const step = currentStep();
-  if (!["yesno", "gender", "phone"].includes(step.kind)) {
+  if (!["yesno", "gender"].includes(step.kind)) {
     const fit = await postJSON("/api/check", { step: step.id, kind: step.kind, native: answer.native, english: answer.english }).catch(() => ({ ok: true }));
     if (!fit.ok) {
       state.retries = state.retries || {};
@@ -433,6 +434,7 @@ async function finish() {
   state.phase = "done";
   const name = (saved.patient || {}).name_native || ""; // "my name is …" already removed by the server
   $("doneText").textContent = (name ? name + " · " : "") + state.texts.done;
+  state.token = saved.token; // the server may give a different number if this one was taken
   $("doneToken").textContent = state.token;
   show("doneScreen");
   speak(state.texts.done);
