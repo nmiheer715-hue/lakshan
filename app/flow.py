@@ -102,10 +102,17 @@ def plan(answers):
     return order
 
 
+def _complaint_says_how_long(answers):
+    from .checks import duration_in  # local import: checks imports triage, which imports flow
+    return bool(duration_in(((answers.get("complaint") or {}).get("english") or "")))
+
+
 def next_step(answers):
     """(step_id, number, total) for the next unanswered question, or (None, total, total)."""
     order = plan(answers)
     for i, step_id in enumerate(order):
+        if step_id == "since" and _complaint_says_how_long(answers):
+            continue  # "fever for 3 days" already answers "since when?"
         if step_id not in answers:
             return step_id, i + 1, len(order)
     return None, len(order), len(order)

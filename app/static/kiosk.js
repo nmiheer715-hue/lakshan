@@ -65,32 +65,66 @@ function showLevels() {
   }, 80);
 }
 
+// The microphone is opened once per patient and kept open, so recording starts the
+// instant the button is pressed. Opening it on every press lost the first words, and
+// a short answer like "seven" came back as a guess such as "hello".
+let micCtx = null, starting = false;
+async function openMic() {
+  if (stream && stream.active) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true } });
+  micCtx = new AudioContext();
+  analyser = micCtx.createAnalyser();
+  micCtx.createMediaStreamSource(stream).connect(analyser);
+  return stream;
+}
+function closeMic() {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  if (micCtx) micCtx.close();
+  stream = null; micCtx = null; analyser = null;
+}
+
 async function startListening() {
-  if (recording || busy) return;
-  recording = true;
-  $("micBtn").classList.add("recording");
-  $("micLabel").textContent = ui("ui_listening", "Listening… release when done");
-  setStatus("");
-  if (!state.config.key_set) return startBrowserRecognition();
+  if (recording || busy || starting) return;
+  if (!state.config.key_set) {
+    recording = true;
+    markRecording();
+    return startBrowserRecognition();
+  }
+  starting = true;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true } });
+    await openMic();
   } catch (e) {
-    recording = false;
+    starting = false;
     resetMic();
     setStatus("Microphone blocked. Allow the microphone, or tap “Type instead”.");
     return;
   }
-  const ctx = new AudioContext();
-  analyser = ctx.createAnalyser();
-  ctx.createMediaStreamSource(stream).connect(analyser);
+  starting = false;
+  recording = true;
+  markRecording();
   showLevels();
   chunks = [];
   const type = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
   recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  recorder.onstop = () => { ctx.close(); sendAudio(new Blob(chunks, { type: recorder.mimeType || "audio/webm" })); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+    if (Date.now() - recordStart < 700) { // too short to hold a word
+      resetMic();
+      return setStatus(ui("ui_hold_longer", "Keep holding the button while you speak."));
+    }
+    sendAudio(blob);
+  };
+  recordStart = Date.now();
   recorder.start();
   setTimeout(() => recording && stopListening(), 60000); // max 60 s per answer
+}
+let recordStart = 0;
+
+function markRecording() {
+  $("micBtn").classList.add("recording");
+  $("micLabel").textContent = ui("ui_listening", "Listening… release when done");
+  setStatus("");
 }
 
 function startBrowserRecognition() {
@@ -117,9 +151,9 @@ function stopListening() {
   clearInterval(levelTimer);
   buildLevels();
   if (recognition) { recognition.stop(); recognition = null; busyMic(); return; }
-  if (recorder && recorder.state !== "inactive") recorder.stop();
-  if (stream) stream.getTracks().forEach((t) => t.stop());
   busyMic();
+  // Keep recording half a second after release, so the end of the last word isn't cut.
+  setTimeout(() => { if (recorder && recorder.state !== "inactive") recorder.stop(); }, 500);
 }
 
 function busyMic() {
@@ -224,6 +258,7 @@ function isYesNo() {
 }
 
 function isGender() { return state.phase === "step" && currentStep().kind === "gender"; }
+function isScore() { return state.phase === "step" && currentStep().id === "severity"; }
 
 function renderStep() {
   show("stepScreen");
@@ -241,6 +276,7 @@ function renderStep() {
   // Voice first, but a tap always works too: patients can answer yes/no or gender by touch.
   $("yesNo").classList.toggle("hidden", !isYesNo());
   $("genderPick").classList.toggle("hidden", !isGender());
+  $("scorePick").classList.toggle("hidden", !isScore());
   const phoneStep = state.phase === "step" && currentStep().kind === "phone";
   $("typeInput").inputMode = phoneStep ? "numeric" : "text";
   $("typeInput").placeholder = phoneStep ? "98765 43210" : ui("ui_type_placeholder", "Type the answer");
@@ -255,6 +291,8 @@ async function chooseLanguage(code) {
   state.texts = res.texts;
   state.answers = {};
   state.corrections = [];
+  state.retries = {};
+  if (state.config.key_set) openMic().catch(() => {}); // ask for the mic now, so the first answer isn't cut
   state.phase = "step";
   return askNext();
 }
@@ -296,6 +334,22 @@ async function acceptAnswer(answer) {
     return startReadback();
   }
   const step = currentStep();
+  if (!["yesno", "gender", "phone"].includes(step.kind)) {
+    const fit = await postJSON("/api/check", { step: step.id, kind: step.kind, native: answer.native, english: answer.english }).catch(() => ({ ok: true }));
+    if (!fit.ok) {
+      state.retries = state.retries || {};
+      if (!state.retries[step.id]) { // ask once more, with an example of what we need
+        state.retries[step.id] = 1;
+        const hint = state.texts[fit.hint] || state.texts.retry;
+        $("heard").classList.add("hidden");
+        setStatus(hint);
+        speak(hint);
+        if (isScore()) $("scorePick").classList.remove("hidden");
+        return;
+      }
+      answer = { ...answer, unclear: true }; // keep it, but tell the doctor it is unclear
+    }
+  }
   state.answers[step.id] = answer;
   if (step.id === "consent" && answerIsYes(answer) === false) {
     speak(state.texts.no_consent);
@@ -386,6 +440,7 @@ async function finish() {
 }
 
 async function reset() {
+  closeMic();
   state.config = await fetch("/api/config").then((r) => r.json());
   state.phase = "start";
   state.lang = null;
@@ -457,6 +512,11 @@ async function init() {
   $("genderPick").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-gender]");
     if (b) acceptAnswer({ native: b.dataset.gender, english: b.dataset.gender });
+  });
+  $("scorePick").innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-score="${i + 1}">${i + 1}</button>`).join("");
+  $("scorePick").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-score]");
+    if (b) acceptAnswer({ native: b.dataset.score, english: b.dataset.score });
   });
   $("nextPatient").addEventListener("click", reset);
   $("playSample").addEventListener("click", playSample);

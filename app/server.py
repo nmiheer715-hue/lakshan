@@ -15,7 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import auth, flow, sarvam, script, triage
+from . import auth, checks, flow, sarvam, script, triage
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
@@ -338,6 +338,10 @@ class Handler(BaseHTTPRequestHandler):
                 data = self.read_json()
                 audio, cached = speak(data.get("text", ""), data.get("lang", "en-IN"))
                 return self.send_json({"audio": audio, "cached": cached})
+            if url.path == "/api/check":
+                data = self.read_json()
+                hint = checks.check(data.get("step", ""), data.get("kind", ""), data.get("native", ""), data.get("english", ""))
+                return self.send_json({"ok": hint is None, "hint": hint})
             if url.path == "/api/next":
                 return self.handle_next(self.read_json())
             if url.path == "/api/readback":

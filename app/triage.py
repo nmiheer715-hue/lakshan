@@ -118,8 +118,21 @@ def danger_flags(answers, steps):
 
 
 def _english(answers, step_id, fallback="Not stated"):
-    text = ((answers.get(step_id) or {}).get("english") or "").strip()
+    ans = answers.get(step_id) or {}
+    text = (ans.get("english") or "").strip()
+    if text and ans.get("unclear"):  # asked twice and still didn't fit the question
+        return f'Unclear, please ask (heard "{text[:60]}")'
     return text[:160] if text else fallback
+
+
+def since_text(answers):
+    """How long, from the answer, or from the complaint if it already said "for 3 days"."""
+    from .checks import duration_in  # local import: checks imports this module
+    ans = answers.get("since") or {}
+    from_complaint = duration_in(_english(answers, "complaint", ""))
+    if ans and not (ans.get("unclear") and from_complaint):
+        return _english(answers, "since")
+    return f"{from_complaint} (from complaint)" if from_complaint else "Not stated"
 
 
 NUMBER_WORDS = {
@@ -131,6 +144,8 @@ NUMBER_WORDS = {
 
 
 def severity(answers):
+    if (answers.get("severity") or {}).get("unclear"):
+        return _english(answers, "severity")
     text = _english(answers, "severity", "")
     native = (answers.get("severity") or {}).get("native", "")
     match = re.search(r"\b(10|[0-9])\b", f"{text} {native}")
@@ -170,7 +185,7 @@ def summary_lines(answers, flags, steps=None):
         complaint += " · " + " · ".join(notes)
     return [
         {"label": "Complaint", "text": complaint},
-        {"label": "Since", "text": _english(answers, "since")},
+        {"label": "Since", "text": since_text(answers)},
         {"label": "Severity", "text": severity(answers)},
         {"label": "Medicines / allergies", "text": f"{meds} | Allergies: {allergies}"},
         {"label": "Danger signs", "text": danger},
@@ -258,8 +273,8 @@ def patient_info(answers):
     return {
         "gender": flow.gender(answers),
         "age": flow.age(answers),
-        "name": english_name or "Name not given",
-        "name_native": clean_name(name.get("native")),
+        "name": "Name unclear" if name.get("unclear") else (english_name or "Name not given"),
+        "name_native": "" if name.get("unclear") else clean_name(name.get("native")),
         "phone": phone,
         "phone_said": bool(phone_ans) and not phone and yes_no(phone_ans.get("native"), phone_ans.get("english")) != "no",
     }
@@ -269,13 +284,13 @@ def readback_english(answers, flags):
     """A short sentence read back to the patient (translated before speaking)."""
     parts = []
     info = patient_info(answers)
-    if info["name_native"] or info["name"] != "Name not given":
+    if info["name_native"] or info["name"] not in ("Name not given", "Name unclear"):
         parts.append(f"Your name: {info['name']}.")
     if info["phone"]:
         parts.append(f"Your number ends in {' '.join(info['phone'][-4:])}.")
     parts.append(f"You said: {_english(answers, 'complaint', 'no main problem')}.")
-    since = _english(answers, "since", "")
-    if since:
+    since = since_text(answers).replace(" (from complaint)", "")
+    if since != "Not stated" and not since.startswith("Unclear"):
         parts.append(f"Since when: {since}.")
     confirmed = [f["sign"].lower() for f in flags if f["status"] == "confirmed"]
     if confirmed:
