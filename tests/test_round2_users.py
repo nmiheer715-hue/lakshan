@@ -27,6 +27,17 @@ class TopicTest(unittest.TestCase):
         self.assertEqual(flow.topics(answers), ["stomach"])
         self.assertEqual(flow.topics({"complaint": {"native": "बवासीर है", "english": "I have piles"}}), ["stomach"])
 
+    def test_chest_pain_gets_no_headache_or_stomach_questions(self):
+        answers = {"complaint": {"native": "दो दिन से सीने में दर्द है और सांस फूलती है",
+                                 "english": "I have been having chest pain for two days and I am out of breath"}}
+        self.assertEqual(flow.topics(answers), ["chest"])
+        order = flow.plan(answers)
+        self.assertNotIn("head_sudden", order)
+        self.assertNotIn("stomach_blood", order)
+        self.assertIn("danger_chest", order)
+        self.assertIn("danger_breath", order)
+        self.assertEqual(flow.topics({"complaint": {"native": "বুকে ব্যথা", "english": "chest pain"}}), ["chest"])
+
 
 class TokenTest(unittest.TestCase):
     def test_two_kiosks_sending_the_same_token_get_different_ones(self):

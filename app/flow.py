@@ -21,6 +21,9 @@ MAX_TOPICS = 2  # keep the intake short: at most 4 follow-up questions
 TOPICS = [
     ("injury", ["fell", "fall down", "injur", "accident", "hurt myself", "got cut", "cut my", "गिर", "चोट", "এক্সিডেন্ট",
                 "পড়ে গেছি", "আঘাত", "কেটে", "ପଡ଼ି", "ଆଘାତ"], ["injury_how", "injury_head"]),
+    # Chest pain and breathlessness are asked about by the danger questions every patient gets,
+    # so this topic adds no questions; it only stops a wrong guess (headache, stomach) by the classifier.
+    ("chest", ["chest", "breath", "सीने", "सीना", "छाती", "सांस", "साँस", "দম", "বুক", "শ্বাস", "ଛାତି", "ନିଶ୍ୱାସ"], []),
     ("headache", ["headache", "head pain", "head hurts", "सिर दर्द", "सिरदर्द", "माथा", "মাথা ব্যথা", "মাথাব্যথা",
                   "মাথা ধরে", "ମୁଣ୍ଡ ବିନ୍ଧା"], ["head_sudden", "head_weak"]),
     ("fever", ["fever", "temperature", "बुखार", "ज्वर", "জ্বর", "ଜ୍ୱର", "ಜ್ವರ", "காய்ச்சல்"], ["fever_rash", "fever_chills"]),
