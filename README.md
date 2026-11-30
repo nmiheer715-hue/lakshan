@@ -60,6 +60,24 @@ You can also do your own intake without a key: Chrome's built-in speech works fo
 
 Lakshan uses [Sarvam AI](https://www.sarvam.ai/) for Indian-language speech-to-text, translation and text-to-speech. Copy `.env.example` to `.env`, add your own `SARVAM_API_KEY`, and run `docker compose up` again.
 
+### Environment variables
+
+None are needed to start: `docker compose up` runs in demo mode. Put any of these in a `.env` file next to `docker-compose.yml`.
+
+| Variable | Needed? | Default | What it does |
+|---|---|---|---|
+| `SARVAM_API_KEY` | Optional (API key) | empty | Turns on Sarvam speech, translation and voice. Without it the app runs in demo mode |
+| `SARVAM_STT_MODEL` | Optional | `saaras:v3` | Speech-to-text model |
+| `SARVAM_TTS_MODEL` | Optional | `bulbul:v3` | Text-to-speech model |
+| `SARVAM_TTS_SPEAKER` | Optional | Sarvam default | Voice used for spoken questions |
+| `HOST` / `PORT` | Optional | `0.0.0.0` / `8000` | Where the server listens |
+| `LAKSHAN_DATA` | Optional | `data/intakes.json` (`/srv/data/intakes.json` in Docker) | Where intakes are stored |
+| `LAKSHAN_DOCTORS` | Optional | `data/doctors.json` | Doctor accounts (hashed passwords) |
+| `LAKSHAN_DEMO_LOGINS` | Optional | `1` | `0` turns off the demo doctor accounts |
+| `LAKSHAN_HTTPS` | Optional | `0` | `1` marks the login cookie Secure when served over HTTPS |
+
+Only `SARVAM_API_KEY` is passed into the container by `docker-compose.yml`. The rest apply when running without Docker, unless you add them to the `environment:` list in `docker-compose.yml`.
+
 ### Without Docker
 
 Python 3.10+ only, no packages to install:
